@@ -1,0 +1,14 @@
+#!/bin/sh
+# 清掉钉钉 webview 的 UI 状态（会让当前账号退出登录，需要重新扫码）
+# 聊天记录（DBFiles）不动
+set -e
+D="$HOME/.config/DingTalk"
+B="$HOME/.config/DingTalk.ui-backup-$(date +%Y%m%d-%H%M%S)"
+pkill -f 'com.alibabainc.dingtalk' 2>/dev/null || true
+sleep 2
+mkdir -p "$B"
+cp -a "$D/userdata/UserStorage"* "$D/globalStorage/storage.db"* "$B/" 2>/dev/null || true
+rm -f "$D/userdata/UserStorage" "$D/userdata/UserStorage-wal" "$D/userdata/UserStorage-shm"
+rm -f "$D/globalStorage/storage.db" "$D/globalStorage/storage.db-wal" "$D/globalStorage/storage.db-shm"
+echo "已备份到 $B"
+echo "现在启动钉钉并扫码登录，登录后那个设置面板就不会再自动弹出来了"

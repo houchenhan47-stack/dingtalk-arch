@@ -1,0 +1,16 @@
+#!/bin/sh
+# show / follow the newest DingTalk launcher log
+D="${XDG_STATE_HOME:-$HOME/.local/state}/dingtalk-launcher"
+F="$D/latest.log"
+NOISE='PostDealyedTask|MojoThreadServiceDelegate|\[token_manager\.cc|AddMethod\(\),|theme_color miss|is_gpu=|Run Main is_gpu'
+case "$1" in
+  -l|--list)   ls -lht "$D"/launch-*.log 2>/dev/null | head -20; exit 0 ;;
+  -e|--errors) shift; grep -E ':(ERROR|WARNING|FATAL):|exit code|state  ' "$F" | grep -Ev "$NOISE" | tail -n "${1:-100}"; exit 0 ;;
+  -c|--clean)
+     shift
+     grep -Ev "$NOISE" "$F" | tail -n "${1:-100}"
+     exit 0 ;;
+  -f|--follow) exec tail -f -n 200 "$F" ;;
+esac
+[ -f "$F" ] || { echo "no launcher log yet in $D"; exit 1; }
+tail -n "${1:-80}" "$F"

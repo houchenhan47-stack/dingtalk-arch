@@ -1,0 +1,20 @@
+#!/bin/sh
+# 一键关掉钉钉里卡住的功能面板（functionalConvSetting 等 sidesheet）
+python3 - <<'PY'
+import json, urllib.request
+try:
+    d = json.load(urllib.request.urlopen('http://127.0.0.1:9222/json/list', timeout=2))
+except Exception:
+    print('钉钉调试端口未开（需要带 --remote-debugging-port=9222 启动）')
+    raise SystemExit(1)
+n = 0
+for t in d:
+    u = t.get('url', '')
+    if 'functionalConvSetting' in u or 'SildePanel' in u or u.startswith('app://desktop.dingtalk.com/web_content/func'):
+        try:
+            urllib.request.urlopen('http://127.0.0.1:9222/json/close/' + t['id'], timeout=2).read()
+            n += 1
+        except Exception:
+            pass
+print('已关闭 %d 个卡住的面板' % n)
+PY
